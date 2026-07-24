@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ATS Resume Checker & Optimizer - Free Instant ATS Compatibility Audit</title>
+  <meta name="description" content="Free AI-powered ATS Resume Checker. Upload your resume and paste job description to get instant ATS scores, keyword match analysis, formatting check, and bullet point enhancements.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- PDF.js & Mammoth.js & Canvas Confetti CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+
+  <!-- Sticky Navbar -->
+  <nav class="navbar">
+    <div class="container nav-wrapper">
+      <a href="https://github.com/aizwan020" target="_blank" class="brand-logo">
+        <div class="brand-icon">
+          <i class="fa-solid fa-file-contract"></i>
+        </div>
+        <span>ATS Engine</span>
+        <span class="brand-badge">v2.4 AI Pro</span>
+      </a>
+
+      <div class="nav-actions">
+        <a href="https://github.com/aizwan020" target="_blank" class="btn-secondary" style="text-decoration: none;">
+          <i class="fa-solid fa-user"></i> Portfolio
+        </a>
+        <button id="themeToggleBtn" class="theme-toggle-btn" title="Toggle Light/Dark Theme">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        <button id="printReportBtn" class="btn-secondary" style="display: none;">
+          <i class="fa-solid fa-print"></i> Export PDF Report
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="container">
+
+    <!-- Hero Header -->
+    <section class="hero-section">
+      <div class="hero-tag">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> AI-Powered Applicant Tracking System Audit
+      </div>
+      <h1 class="hero-title">
+        Will Your Resume Pass the <span class="gradient-text">ATS Filter?</span>
+      </h1>
+      <p class="hero-subtitle">
+        Scan your resume against any job description in seconds. Get instant match scores, missing keyword analysis, ATS format validation, and bullet point enhancements.
+      </p>
+
+      <!-- Preset Selection Pill Bar -->
+      <div class="presets-bar">
+        <span class="preset-chip-label"><i class="fa-solid fa-bolt"></i> Try 1-Click Role Presets:</span>
+        <button class="preset-btn" data-preset="swe">
+          <i class="fa-solid fa-code"></i> Software Engineer
+        </button>
+        <button class="preset-btn" data-preset="data">
+          <i class="fa-solid fa-brain"></i> Data Scientist
+        </button>
+        <button class="preset-btn" data-preset="pm">
+          <i class="fa-solid fa-chart-line"></i> Product Manager
+        </button>
+        <button class="preset-btn" data-preset="marketing">
+          <i class="fa-solid fa-bullhorn"></i> Growth Marketing
+        </button>
+      </div>
+    </section>
+
+    <!-- Workspace Dual Input Grid -->
+    <section class="workspace-grid">
+
+      <!-- Left Card: Resume Input -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i class="fa-solid fa-file-user"></i> Your Resume
+          </h2>
+          <button id="clearResumeBtn" class="btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;">
+            <i class="fa-solid fa-rotate-left"></i> Clear
+          </button>
+        </div>
+
+        <!-- File Upload Dropzone -->
+        <div id="dropzone" class="dropzone">
+          <i class="fa-solid fa-cloud-arrow-up dropzone-icon"></i>
+          <div class="dropzone-text">Drag & Drop PDF, DOCX, or TXT File</div>
+          <div class="dropzone-hint">or click to browse from computer (Max 10MB)</div>
+          <input type="file" id="fileInput" class="file-input" accept=".pdf,.docx,.txt">
+        </div>
+
+        <div id="uploadedFileBadge" class="uploaded-file-badge">
+          <span><i class="fa-solid fa-circle-check"></i> <strong id="uploadedFileName">resume.pdf</strong> parsed successfully</span>
+          <i class="fa-solid fa-xmark" id="removeFileBtn" style="cursor: pointer;"></i>
+        </div>
+
+        <!-- Textarea Fallback -->
+        <div class="textarea-wrapper">
+          <textarea id="resumeText" class="custom-textarea" placeholder="Or paste your plain text resume content here... (Include Experience, Education, Skills, and Contact details)"></textarea>
+          <span id="resumeCharCount" class="char-counter">0 chars</span>
+        </div>
+      </div>
+
+      <!-- Right Card: Job Description Input -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i class="fa-solid fa-briefcase"></i> Target Job Description
+          </h2>
+          <button id="clearJdBtn" class="btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;">
+            <i class="fa-solid fa-rotate-left"></i> Clear
+          </button>
+        </div>
+
+        <div class="textarea-wrapper" style="margin-top: 0.5rem;">
+          <textarea id="jdText" class="custom-textarea" style="height: 335px;" placeholder="Paste the target job description here... (Include Job Summary, Key Responsibilities, and Technical Requirements)"></textarea>
+          <span id="jdCharCount" class="char-counter">0 chars</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Scan CTA Button -->
+    <div style="max-width: 480px; margin: 0 auto 3rem;">
+      <button id="analyzeBtn" class="btn-primary">
+        <i class="fa-solid fa-magnifying-glass-chart"></i> Analyze ATS Match & Optimization Score
+      </button>
+    </div>
+
+    <!-- ==========================================================================
+         Dashboard Section (Hidden by Default until Scan)
+         ========================================================================== -->
+    <section id="dashboardSection" class="dashboard-section">
+
+      <!-- Top Row: Gauge & Category Scores -->
+      <div class="score-overview-grid">
+        
+        <!-- Score Gauge Box -->
+        <div class="gauge-box">
+          <div class="gauge-svg-wrapper">
+            <svg class="gauge-svg" viewBox="0 0 160 160">
+              <defs>
+                <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#6366f1" />
+                  <stop offset="100%" stop-color="#06b6d4" />
+                </linearGradient>
+              </defs>
+              <circle class="gauge-bg" cx="80" cy="80" r="70"></circle>
+              <circle id="gaugeMeter" class="gauge-meter" cx="80" cy="80" r="70"></circle>
+            </svg>
+            <div class="gauge-center-text">
+              <span id="gaugeScoreNum" class="gauge-score-number">0%</span>
+              <span class="gauge-score-label">ATS Score</span>
+            </div>
+          </div>
+          <div id="scoreGradeBadge" class="score-grade-badge grade-good">
+            <i class="fa-solid fa-shield-halved"></i> Calculating...
+          </div>
+        </div>
+
+        <!-- Metrics Cards Grid -->
+        <div class="metrics-grid">
+          
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title"><i class="fa-solid fa-key" style="color: var(--accent-cyan);"></i> Hard Skills & Keywords</span>
+              <span id="keywordScoreVal" class="metric-value">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="keywordProgressFill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title"><i class="fa-solid fa-users-gears" style="color: var(--accent-indigo);"></i> Soft Skills & Culture</span>
+              <span id="softSkillsScoreVal" class="metric-value">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="softSkillsProgressFill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title"><i class="fa-solid fa-list-check" style="color: var(--success-green);"></i> Structure & Formatting</span>
+              <span id="formatScoreVal" class="metric-value">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="formatProgressFill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title"><i class="fa-solid fa-calculator" style="color: var(--warning-amber);"></i> Measurable Impact</span>
+              <span id="impactScoreVal" class="metric-value">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="impactProgressFill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title"><i class="fa-solid fa-bolt-lightning" style="color: var(--accent-purple);"></i> Action Verbs & Power Words</span>
+              <span id="verbsScoreVal" class="metric-value">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="verbsProgressFill" class="progress-fill"></div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Tabbed Detail Workspace -->
+      <div class="card">
+        
+        <!-- Tab Navigation Bar -->
+        <div class="tabs-header">
+          <button class="tab-btn active" data-tab="tabKeywords">
+            <i class="fa-solid fa-tags"></i> Keyword Matrix
+          </button>
+          <button class="tab-btn" data-tab="tabFormatting">
+            <i class="fa-solid fa-file-circle-check"></i> Formatting Audit
+          </button>
+          <button class="tab-btn" data-tab="tabEditor">
+            <i class="fa-solid fa-pen-to-square"></i> Live Split-Screen Fixer
+          </button>
+          <button class="tab-btn" data-tab="tabRewriter">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> AI Bullet Generator
+          </button>
+          <button class="tab-btn" data-tab="tabActionPlan">
+            <i class="fa-solid fa-circle-nodes"></i> Fix Action Plan
+          </button>
+        </div>
+
+        <!-- TAB 1: KEYWORD MATRIX -->
+        <div id="tabKeywords" class="tab-content active">
+          
+          <!-- Found Skills Group -->
+          <div class="skills-group">
+            <div class="group-header">
+              <h3 class="group-title" style="color: var(--success-green);">
+                <i class="fa-solid fa-circle-check"></i> Matched Keywords & Skills (<span id="matchedKeywordsCount">0</span>)
+              </h3>
+              <span style="font-size: 0.8rem; color: var(--text-muted);">These skills are present in both your resume & job posting</span>
+            </div>
+            <div id="matchedBadgesContainer" class="badges-flex">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <!-- Missing Skills Group -->
+          <div class="skills-group" style="margin-bottom: 0;">
+            <div class="group-header">
+              <h3 class="group-title" style="color: var(--danger-red);">
+                <i class="fa-solid fa-triangle-exclamation"></i> Missing Required Keywords (<span id="missingKeywordsCount">0</span>)
+              </h3>
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Click any missing keyword to instantly append it to your Live Fixer editor</span>
+            </div>
+            <div id="missingBadgesContainer" class="badges-flex">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- TAB 2: FORMATTING AUDIT -->
+        <div id="tabFormatting" class="tab-content">
+          <h3 style="font-size: 1.1rem; margin-bottom: 1.25rem;">
+            <i class="fa-solid fa-shield-check" style="color: var(--accent-cyan);"></i> ATS Structural Compliance Checks
+          </h3>
+          <div id="formattingChecklist" class="checklist-container">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+
+        <!-- TAB 3: LIVE SPLIT-SCREEN FIXER -->
+        <div id="tabEditor" class="tab-content">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+            <div>
+              <h3 style="font-size: 1.1rem;">
+                <i class="fa-solid fa-sliders" style="color: var(--accent-indigo);"></i> Real-Time Resume Optimizer
+              </h3>
+              <p style="font-size: 0.85rem; color: var(--text-secondary);">Edit your text below; ATS score recalculates automatically on every keystroke.</p>
+            </div>
+            <div class="live-score-pill">
+              <i class="fa-solid fa-gauge-high"></i> Live ATS Score: <span id="liveScoreNum">0%</span>
+            </div>
+          </div>
+
+          <div class="split-editor-grid">
+            <div class="editor-pane">
+              <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">
+                EDITABLE RESUME TEXT
+              </label>
+              <textarea id="liveEditorText" class="custom-textarea" style="height: 380px; font-family: var(--font-mono); font-size: 0.85rem;"></textarea>
+            </div>
+            <div class="editor-pane">
+              <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">
+                TOP MISSING KEYWORDS TO ADD
+              </label>
+              <div id="quickAddBadges" class="badges-flex" style="margin-bottom: 1rem;">
+                <!-- Missing badges rendered here -->
+              </div>
+              <div style="background: rgba(15,23,42,0.8); border: 1px dashed var(--border-color); padding: 1rem; border-radius: var(--radius-md); font-size: 0.82rem; color: var(--text-secondary);">
+                <strong>Pro-Tip:</strong> Click any badge above to insert it into a <em>"Technical Skills"</em> or <em>"Core Competencies"</em> section in your resume text on the left!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: AI BULLET GENERATOR -->
+        <div id="tabRewriter" class="tab-content">
+          <div class="bullet-tool-card">
+            <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">
+              <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--accent-cyan);"></i> Bullet Point Quantifier & Enhancer
+            </h3>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+              Paste a weak bullet point from your resume (e.g. <em>"Worked on API backend"</em>) and generate 3 metric-driven, action-packed high-ATS impact statements.
+            </p>
+
+            <div class="bullet-input-box">
+              <input type="text" id="bulletInputText" class="bullet-input" placeholder="e.g. Responsible for managing software project and team...">
+              <button id="generateBulletsBtn" class="btn-primary" style="width: auto; padding: 0.75rem 1.5rem;">
+                <i class="fa-solid fa-sparkles"></i> Enhance Bullet
+              </button>
+            </div>
+
+            <div id="bulletSuggestionsContainer" class="bullet-suggestions-list">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: ACTION PLAN -->
+        <div id="tabActionPlan" class="tab-content">
+          <h3 style="font-size: 1.1rem; margin-bottom: 1rem;">
+            <i class="fa-solid fa-route" style="color: var(--success-green);"></i> Recommended Action Plan to Reach 90%+ ATS Score
+          </h3>
+          <div id="actionPlanContainer" style="display: flex; flex-direction: column; gap: 1rem;">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>ATS Resume Checker & Optimizer &copy; 2026. Designed & Developed by <a href="https://github.com/aizwan020" target="_blank" style="color: var(--accent-cyan); text-decoration: none; font-weight: 600;">Faiz Syazwan</a>. All processing occurs locally in browser.</p>
+    </div>
+  </footer>
+
+  <!-- App Scripts -->
+  <script src="sample-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
